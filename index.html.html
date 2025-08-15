@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAKEREELS Detox</title>
+<style>
+html, body {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+}
+
+body {
+  background: linear-gradient(to bottom, #4b0082, #000);
+  color: white;
+  transition: background 0.3s, color 0.3s;
+}
+
+body.light {
+  background: linear-gradient(to bottom, #d3c0f0, #111);
+  color: #111;
+}
+
+/* Reel container for scroll snapping */
+#reels-container {
+  height: 100vh;
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+}
+
+/* Each reel fills the viewport and snaps */
+.reel {
+  position: relative;
+  height: 100vh;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  opacity: 0;
+  animation: fadeIn 0.8s forwards;
+  scroll-snap-align: start;
+  border-bottom: 2px solid rgba(255,255,255,0.1);
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; }
+}
+
+.reel-info {
+  position: absolute;
+  bottom: 80px;
+  left: 20px;
+  text-align: left;
+}
+
+.creator {
+  font-size: 20px;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+.description {
+  font-size: 14px;
+  color: #ccc;
+  max-width: 250px;
+  line-height: 1.4;
+}
+
+body.light .description {
+  color: #333;
+}
+
+.actions {
+  position: fixed;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  z-index: 1000;
+}
+
+.action-btn {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  padding: 12px;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 18px;
+  color: white;
+  transition: background 0.3s ease;
+}
+
+.action-btn:hover {
+  background: rgba(255,255,255,0.3);
+}
+
+body.light .action-btn {
+  background: rgba(0,0,0,0.2);
+  color: #111;
+}
+
+body.light .action-btn:hover {
+  background: rgba(0,0,0,0.4);
+}
+
+.top-bar {
+  position: fixed;
+  top: 15px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 1000;
+}
+
+.toggle-btn {
+  background: rgba(255,255,255,0.2);
+  border: none;
+  padding: 8px 14px;
+  border-radius: 20px;
+  color: white;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.toggle-btn:hover {
+  background: rgba(255,255,255,0.4);
+}
+
+body.light .toggle-btn {
+  color: #111;
+  background: rgba(0,0,0,0.1);
+}
+
+body.light .toggle-btn:hover {
+  background: rgba(0,0,0,0.2);
+}
+</style>
+</head>
+<body>
+
+<div class="top-bar">
+  <button class="toggle-btn" onclick="toggleTheme()">Toggle Theme</button>
+  <button class="toggle-btn" onclick="toggleSound()">Toggle Sound</button>
+</div>
+
+<div id="reels-container">
+  <!-- First three unique reels -->
+  <div class="reel">
+    <div class="reel-info">
+      <div class="creator">@mindful_creator</div>
+      <div class="description">Take a deep breath and enjoy the calm.</div>
+    </div>
+  </div>
+  <div class="reel">
+    <div class="reel-info">
+      <div class="creator">@peaceful_vibes</div>
+      <div class="description">Each scroll is a moment for reflection.</div>
+    </div>
+  </div>
+  <div class="reel">
+    <div class="reel-info">
+      <div class="creator">@serene_space</div>
+      <div class="description">Let the mind wander and reset.</div>
+    </div>
+  </div>
+</div>
+
+<div class="actions">
+  <button class="action-btn">❤️</button>
+  <button class="action-btn">💬</button>
+  <button class="action-btn">📤</button>
+</div>
+
+<script>
+let isDark = true;
+let ambient = false;
+let reelCount = 3;
+
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.classList.toggle('light');
+}
+
+function toggleSound() {
+  ambient = !ambient;
+  console.log("Ambient sound:", ambient ? "ON" : "OFF");
+}
+
+// Function to add new reel with changing text after 3rd
+function addNewReel() {
+  reelCount++;
+  const reel = document.createElement("div");
+  reel.className = "reel";
+
+  let creator = "@calm_space";
+  let description = "Another moment of mindful scrolling.";
+
+  const creators = ["@still_mind", "@quiet_zone", "@inner_peace", "@zen_moments"];
+  const descriptions = [
+    "Pause, breathe, and reset.",
+    "Enjoy the silence.",
+    "Reflect on the present.",
+    "Let go of distractions."
+  ];
+  if (reelCount > 3) {
+    const index = (reelCount - 4) % creators.length;
+    creator = creators[index];
+    description = descriptions[index];
+  }
+
+  reel.innerHTML = `
+    <div class="reel-info">
+      <div class="creator">${creator}</div>
+      <div class="description">${description}</div>
+    </div>
+  `;
+  document.getElementById("reels-container").appendChild(reel);
+}
+
+// Scroll snapping observer for infinite scroll
+const container = document.getElementById("reels-container");
+
+container.addEventListener('scroll', () => {
+  const scrollPosition = container.scrollTop + container.clientHeight;
+  if(scrollPosition >= container.scrollHeight - 10){
+    addNewReel();
+  }
+});
+</script>
+
+</body>
+</html>
